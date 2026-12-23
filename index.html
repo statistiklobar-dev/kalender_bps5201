@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalender Perjalanan — BPS Kab. Lombok Barat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --bps-navy: #002b5c;
+      --bps-blue: #1b559c;
+      --bps-teal: #0f766e;
+      --bps-orange: #d97706;
+      --bps-green: #15803d;
+      --bps-purple: #6d28d9;
+      --bps-rose-header: #efc6c6;
+      --bps-rose-cell: #f9dede;
+      --bg-page: #f4f6f9;
+      --border-line: #dce2ea;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: #1e293b;
+      margin: 0;
+      padding-bottom: 40px;
+    }
+
+    /* Header Portal */
+    .portal-header {
+      padding: 22px 28px 14px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    .breadcrumb-bps {
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    .breadcrumb-bps span.link-like {
+      color: #0284c7;
+      font-weight: 500;
+    }
+    .page-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+      margin-bottom: 2px;
+    }
+    .page-subtitle {
+      font-size: 0.88rem;
+      color: #64748b;
+    }
+
+    /* Card Utama */
+    .main-card {
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 2px 14px rgba(15, 23, 42, 0.05);
+      border: 1px solid #e2e8f0;
+      margin: 0 24px;
+      padding: 20px 22px;
+      max-width: 1552px;
+    }
+    @media (min-width: 1600px) {
+      .main-card { margin: 0 auto; }
+    }
+
+    /* Banner Mode Tempel Cepat (Quick Paste) */
+    .paste-banner {
+      background: linear-gradient(90deg, #0f766e, #0d9488);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
+    }
+    body.paste-mode-active .matrix-cell {
+      cursor: copy !important;
+    }
+    body.paste-mode-active .matrix-cell.empty-cell:hover::after {
+      content: "Tempel";
+      font-size: 0.68rem;
+      color: var(--bps-teal);
+    }
+
+    /* Filter Kategori */
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.15s, transform 0.1s;
+      border: none;
+    }
+    .filter-pill.inactive { opacity: 0.32; }
+    .filter-pill:active { transform: scale(0.98); }
+    .pill-lapangan { background-color: var(--bps-green); }
+    .pill-pelatihan { background-color: var(--bps-blue); }
+    .pill-supervisi { background-color: var(--bps-orange); }
+    .pill-lainnya { background-color: var(--bps-purple); }
+
+    .search-box-bps {
+      position: relative;
+      min-width: 250px;
+    }
+    .search-box-bps input {
+      font-size: 0.84rem;
+      padding: 6px 32px 6px 12px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      height: 35px;
+    }
+    .search-box-bps input:focus {
+      border-color: var(--bps-blue);
+      box-shadow: 0 0 0 3px rgba(27, 85, 156, 0.12);
+    }
+    .search-box-bps .search-icon {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    /* Navigasi Bulan & Switcher */
+    .btn-bps-nav {
+      background-color: var(--bps-blue);
+      color: #fff;
+      border: none;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+    .btn-bps-nav:hover {
+      background-color: var(--bps-navy);
+      color: #fff;
+    }
+    .btn-bps-today {
+      background-color: #5b82b5;
+      color: #fff;
+      border: none;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 6px;
+    }
+    .btn-bps-today:hover {
+      background-color: #486d9e;
+      color: #fff;
+    }
+
+    .month-heading-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 4px 14px;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .month-heading-btn:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      background-color: var(--bps-navy);
+      border-radius: 7px;
+      overflow: hidden;
+      padding: 2px;
+    }
+    .view-switcher button {
+      background: transparent;
+      color: rgba(255,255,255,0.8);
+      border: none;
+      padding: 5px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 5px;
+      transition: all 0.15s;
+    }
+    .view-switcher button.active {
+      background: #ffffff;
+      color: var(--bps-navy);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    .view-switcher button:hover:not(.active) {
+      color: #ffffff;
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* ================= VIEW 1: MATRIKS PEGAWAI x TANGGAL ================= */
+    .matrix-wrapper {
+      overflow: auto;
+      max-height: 70vh;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      position: relative;
+      background: #fff;
+    }
+    .matrix-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
+      font-size: 0.78rem;
+    }
+    .matrix-table th,
+    .matrix-table td {
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 0;
+      vertical-align: middle;
+    }
+    .matrix-table thead tr:first-child th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #f8fafc;
+    }
+    .matrix-table thead tr:nth-child(2) th {
+      position: sticky;
+      top: 29px;
+      z-index: 20;
+    }
+
+    .col-no {
+      position: sticky;
+      left: 0;
+      width: 38px;
+      min-width: 38px;
+      max-width: 38px;
+      text-align: center;
+      background: #ffffff;
+      z-index: 15;
+      font-weight: 600;
+      color: #475569;
+    }
+    .col-nama {
+      position: sticky;
+      left: 38px;
+      width: 250px;
+      min-width: 250px;
+      max-width: 250px;
+      background: #ffffff;
+      z-index: 15;
+      padding: 6px 10px !important;
+      font-weight: 600;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 2px 0 5px -2px rgba(0,0,0,0.12);
+    }
+    .matrix-table thead th.col-no,
+    .matrix-table thead th.col-nama {
+      z-index: 30 !important;
+      background: #f1f5f9 !important;
+    }
+
+    .th-month-banner {
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 5px 0 !important;
+      background: #f1f5f9 !important;
+      color: var(--bps-navy);
+    }
+    .th-day {
+      width: 64px;
+      min-width: 64px;
+      text-align: center;
+      padding: 4px 2px !important;
+      background: #ffffff;
+      line-height: 1.15;
+    }
+    .th-day .day-num {
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #0f172a;
+      display: block;
+    }
+    .th-day .day-name {
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: #64748b;
+      display: block;
+    }
+    .th-day.has-holiday-note {
+      cursor: help;
+    }
+
+    .th-day.is-offday { background-color: var(--bps-rose-header) !important; }
+    .th-day.is-offday .day-num,
+    .th-day.is-offday .day-name { color: #7f1d1d; }
+    .matrix-cell.is-offday { background-color: var(--bps-rose-cell); }
+
+    .th-day.is-today {
+      background-color: #dbeafe !important;
+      box-shadow: inset 0 -2px 0 var(--bps-blue);
+    }
+    .matrix-cell.is-today { background-color: #f8fbff; }
+
+    .matrix-cell {
+      width: 64px;
+      min-width: 64px;
+      max-width: 82px;
+      height: 34px;
+      cursor: pointer;
+      position: relative;
+      padding: 2px 3px !important;
+      transition: background-color 0.1s;
+    }
+    .matrix-table tbody tr:hover td.col-no,
+    .matrix-table tbody tr:hover td.col-nama {
+      background-color: #eff6ff;
+    }
+    .matrix-table tbody tr:hover td.matrix-cell:not(.is-offday) {
+      background-color: #f8fafc;
+    }
+    .matrix-cell:hover {
+      background-color: #dbeafe !important;
+      outline: 1.5px solid var(--bps-blue);
+      z-index: 5;
+    }
+    .matrix-cell.empty-cell:hover::after {
+      content: "+";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--bps-blue);
+      opacity: 0.75;
+    }
+    .matrix-cell.pasting-cell {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .cell-badge {
+      display: block;
+      width: 100%;
+      padding: 3px 5px;
+      border-radius: 4px;
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+      text-align: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .cell-badge + .cell-badge { margin-top: 2px; }
+    .bg-cat-lapangan { background-color: var(--bps-green); }
+    .bg-cat-pelatihan { background-color: var(--bps-blue); }
+    .bg-cat-supervisi { background-color: var(--bps-orange); }
+    .bg-cat-lainnya { background-color: var(--bps-purple); }
+
+    /* ================= VIEW 2: KALENDER BULANAN ================= */
+    .cal-grid-header {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-top: 1px solid var(--border-line);
+      border-left: 1px solid var(--border-line);
+      background: #ffffff;
+    }
+    .cal-grid-header div {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-right: 1px solid var(--border-line);
+      border-bottom: 1px solid var(--border-line);
+      color: #1e293b;
+    }
+    .cal-grid-body {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-left: 1px solid var(--border-line);
+    }
+    .cal-day-box {
+      min-height: 122px;
+      border-right: 1px solid var(--border-line);
+      border-bottom: 1px solid var(--border-line);
+      padding: 6px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.12s;
+    }
+    .cal-day-box.other-month {
+      background: #f1f3f5;
+      color: #94a3b8;
+    }
+    .cal-day-box.cal-offday:not(.other-month) { background: #fff8f8; }
+    .cal-day-box.cal-today { background: #fefce8 !important; }
+    .cal-day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .cal-add-mini {
+      opacity: 0;
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .cal-day-box:hover .cal-add-mini { opacity: 1; }
+    .cal-add-mini:hover {
+      background: var(--bps-blue);
+      color: #fff;
+    }
+    .cal-date-num {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .cal-day-box.cal-offday .cal-date-num { color: #dc2626; }
+    .cal-event-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 0.73rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .cal-event-bar:hover { filter: brightness(0.93); }
+    .cal-event-bar span.ev-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cal-more-link {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      padding: 1px 4px;
+      margin-top: 1px;
+    }
+    .cal-more-link:hover {
+      color: var(--bps-blue);
+      text-decoration: underline;
+    }
+
+    /* Pilihan Jenis Kegiatan Interaktif di Modal */
+    .jenis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .jenis-option-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: #334155;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+    .jenis-option-card:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .jenis-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .jenis-option-card.selected[data-cat="lapangan"] {
+      border-color: var(--bps-green);
+      background-color: #f0fdf4;
+      color: #14532d;
+      box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.14);
+    }
+    .jenis-option-card.selected[data-cat="pelatihan"] {
+      border-color: var(--bps-blue);
+      background-color: #eff6ff;
+      color: #1e3a8a;
+      box-shadow: 0 0 0 2px rgba(27, 85, 156, 0.14);
+    }
+    .jenis-option-card.selected[data-cat="supervisi"] {
+      border-color: var(--bps-orange);
+      background-color: #fffbeb;
+      color: #78350f;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.14);
+    }
+    .jenis-option-card.selected[data-cat="lainnya"] {
+      border-color: var(--bps-purple);
+      background-color: #f5f3ff;
+      color: #4c1d95;
+      box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.14);
+    }
+
+    /* Multi-Pegawai Checklist Box */
+    .multi-emp-box {
+      max-height: 165px;
+      overflow-y: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      background: #f8fafc;
+    }
+    .multi-emp-item {
+      padding: 3px 0;
+      font-size: 0.82rem;
+    }
+
+    /* Tooltip */
+    #floatingTooltip {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      max-width: 350px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+      display: none;
+      line-height: 1.45;
+    }
+    #floatingTooltip .tt-kegiatan {
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #e2e8f0;
+      margin-top: 3px;
+    }
+
+    .conversion-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+    }
+
+    #loadingOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(2px);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading Awal -->
+<div id="loadingOverlay">
+  <div class="spinner-border text-primary mb-2" role="status"></div>
+  <div class="fw-semibold text-secondary small">Menyinkronkan Pegawai Aktif, Hari Libur & Kalender BPS Lombok Barat...</div>
+</div>
+
+<!-- Tooltip Detail -->
+<div id="floatingTooltip"></div>
+
+<!-- Header Halaman -->
+<header class="portal-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <div class="breadcrumb-bps">
+      <span class="link-like">Beranda</span> &nbsp;&rsaquo;&nbsp; <span>Kalender Perjalanan</span>
+    </div>
+    <h1 class="page-title">Kalender Perjalanan Pegawai</h1>
+    <div class="page-subtitle">Sistem penjadwalan perjalanan dinas & kegiatan lapangan pegawai aktif BPS Kabupaten Lombok Barat</div>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <span class="badge bg-white text-dark border px-3 py-2 shadow-sm fw-medium">
+      <i class="bi bi-people-fill text-success me-1"></i>
+      Pegawai Aktif: <strong id="statPegawaiAktif">0</strong>
+    </span>
+    <span class="badge bg-white text-dark border px-3 py-2 shadow-sm fw-medium">
+      <i class="bi bi-calendar-check text-primary me-1"></i>
+      Bulan ini: <strong id="statBulanIni">0</strong> kegiatan
+    </span>
+    <button class="btn btn-sm btn-outline-secondary bg-white shadow-sm px-3 py-1" onclick="reloadFromServer(false)" title="Sinkronkan ulang dari Google Sheets">
+      <i class="bi bi-arrow-clockwise me-1"></i> Sinkronkan
+    </button>
+    <button class="btn btn-sm btn-bps-nav shadow-sm px-3 py-2" onclick="openFormModalBaru()">
+      <i class="bi bi-plus-lg me-1"></i> Tambah Jadwal
+    </button>
+  </div>
+</header>
+
+<!-- Kontainer Utama -->
+<main class="main-card">
+
+  <!-- Banner Mode Tempel Cepat (Muncul saat user mengaktifkan Quick Paste di Matriks) -->
+  <div id="pasteModeBanner" class="paste-banner d-none">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-clipboard2-check-fill fs-5"></i>
+      <div>
+        <div class="fw-bold small">Mode Tempel Cepat Aktif</div>
+        <div class="small opacity-90">
+          Klik sel pegawai & tanggal di Matriks untuk menempelkan:
+          <strong id="pasteBannerText" class="text-warning"></strong>
+          (<span id="pasteBannerJenis"></span>)
+        </div>
+      </div>
+    </div>
+    <button type="button" class="btn btn-sm btn-light fw-bold text-dark px-3" onclick="deactivateQuickPaste()">
+      Selesai (Esc)
+    </button>
+  </div>
+
+  <!-- Baris Filter Jenis Kegiatan & Pencarian -->
+  <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3 pb-2 border-bottom">
+    <button type="button" class="filter-pill pill-lapangan" onclick="toggleCategoryFilter('lapangan', this)">
+      <i class="bi bi-check-square-fill"></i> Pendataan & Lapangan
+    </button>
+    <button type="button" class="filter-pill pill-pelatihan" onclick="toggleCategoryFilter('pelatihan', this)">
+      <i class="bi bi-check-square-fill"></i> Pelatihan & Konsultasi
+    </button>
+    <button type="button" class="filter-pill pill-supervisi" onclick="toggleCategoryFilter('supervisi', this)">
+      <i class="bi bi-check-square-fill"></i> Supervisi & Pengawasan
+    </button>
+    <button type="button" class="filter-pill pill-lainnya" onclick="toggleCategoryFilter('lainnya', this)">
+      <i class="bi bi-check-square-fill"></i> Kegiatan Lainnya
+    </button>
+
+    <div class="search-box-bps ms-md-2">
+      <input type="text" id="searchInput" class="form-control" placeholder="Cari nama, NIP, jenis, atau kegiatan..." oninput="renderActiveView()">
+      <i class="bi bi-search search-icon"></i>
+    </div>
+  </div>
+
+  <!-- Baris Navigasi Bulan & Switcher Tampilan -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn-bps-today" onclick="goToday()">Bulan ini</button>
+      <div class="d-inline-flex gap-1">
+        <button class="btn-bps-nav" onclick="changeMonth(-1)" title="Bulan Sebelumnya">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button class="btn-bps-nav" onclick="changeMonth(1)" title="Bulan Berikutnya">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Judul Bulan & Tahun -->
+    <div class="dropdown">
+      <button class="month-heading-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="labelBulanTahun">
+        Januari 2026
+      </button>
+      <div class="dropdown-menu p-3 shadow border-0" style="min-width: 270px;">
+        <div class="fw-bold small text-secondary mb-2">Loncat ke Bulan & Tahun</div>
+        <div class="row g-2">
+          <div class="col-7">
+            <select id="jumpMonthSelect" class="form-select form-select-sm"></select>
+          </div>
+          <div class="col-5">
+            <input type="number" id="jumpYearInput" class="form-control form-control-sm" min="2020" max="2040">
+          </div>
+          <div class="col-12 mt-2">
+            <button class="btn btn-primary btn-sm w-100" onclick="applyJumpMonthYear()">Terapkan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Switcher Matriks | Bulanan | List -->
+    <div class="view-switcher">
+      <button type="button" id="btnViewMatriks" class="active" onclick="switchView('matriks')">
+        <i class="bi bi-table me-1"></i>Matriks
+      </button>
+      <button type="button" id="btnViewKalender" onclick="switchView('kalender')">
+        <i class="bi bi-calendar3 me-1"></i>Bulanan
+      </button>
+      <button type="button" id="btnViewList" onclick="switchView('list')">
+        <i class="bi bi-list-ul me-1"></i>List
+      </button>
+    </div>
+  </div>
+
+  <!-- Petunjuk Singkat -->
+  <div id="hintMatriks" class="d-flex flex-wrap justify-content-between align-items-center small text-secondary mb-2 px-1">
+    <span><i class="bi bi-hand-index-thumb text-primary me-1"></i><strong>Tips:</strong> Klik sel pertemuan <strong>Nama</strong> & <strong>Tanggal</strong> untuk input, edit, atau <strong>salin kegiatan</strong>. Sorot angka tanggal merah untuk melihat keterangan libur.</span>
+    <span class="d-inline-flex align-items-center gap-2">
+      <span class="d-inline-block rounded" style="width:12px;height:12px;background:var(--bps-rose-header);border:1px solid #cfa3a3;"></span>
+      <span>Sabtu / Minggu / Sheet Hari Libur</span>
+    </span>
+  </div>
+
+  <!-- Area Render -->
+  <div id="viewContainer"></div>
+</main>
+
+<!-- ================= MODAL INPUT / EDIT / SALIN KEGIATAN ================= -->
+<div class="modal fade" id="modalForm" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+      <div class="modal-header border-bottom-0 pb-2" id="modalHeaderBar" style="background: var(--bps-navy); color: #fff; border-radius: 14px 14px 0 0;">
+        <h6 class="modal-title fw-bold" id="modalFormTitle">Input Jadwal Perjalanan</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+
+        <!-- Info Banner Saat Mode Salin (Copy) -->
+        <div id="copyInfoBanner" class="alert alert-info py-2 px-3 small d-none mb-3">
+          <i class="bi bi-copy me-1"></i><strong>Mode Salin Kegiatan:</strong> Silakan ganti <strong>Nama Pegawai</strong> (bisa pilih banyak) dan/atau <strong>Tanggal</strong> tujuan, lalu klik Simpan.
+        </div>
+
+        <!-- Daftar Kegiatan di Sel yang Sama (Saat Mode Edit) -->
+        <div id="existingCellListWrapper" class="mb-3 d-none">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-bold text-secondary">Kegiatan Terdaftar di Sel Ini:</span>
+            <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 small" onclick="switchToAddAnotherInSameCell()">
+              + Tambah Baru di Sel Ini
+            </button>
+          </div>
+          <div id="existingCellItems" class="list-group list-group-flush border rounded"></div>
+        </div>
+
+        <form id="jadwalForm">
+          <input type="hidden" id="formMode" value="add">
+          <input type="hidden" id="formIdKal" value="">
+          <input type="hidden" id="formRowNum" value="">
+
+          <!-- 1. Pilihan Pegawai -->
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label small fw-bold text-secondary mb-0">Pegawai Aktif</label>
+              <div class="form-check form-switch mb-0" id="switchMultiEmpWrapper">
+                <input class="form-check-input" type="checkbox" id="checkMultiPegawai" onchange="toggleMultiPegawaiMode()">
+                <label class="form-check-label small text-secondary" for="checkMultiPegawai">Pilih Banyak Pegawai</label>
+              </div>
+            </div>
+
+            <!-- Mode 1 Pegawai -->
+            <div id="singlePegawaiWrapper">
+              <select id="inputPegawaiKey" class="form-select" onchange="updateNipInfoPreview()"></select>
+              <div id="nipPreviewText" class="text-secondary mt-1" style="font-size: 0.73rem;"></div>
+            </div>
+
+            <!-- Mode Banyak Pegawai -->
+            <div id="multiPegawaiWrapper" class="d-none">
+              <input type="text" id="filterMultiPegawai" class="form-control form-control-sm mb-2" placeholder="Ketik untuk saring nama pegawai..." oninput="filterMultiPegawaiList()">
+              <div class="multi-emp-box" id="multiPegawaiChecklist"></div>
+              <div class="d-flex justify-content-between align-items-center mt-1">
+                <span class="small text-secondary"><strong id="countMultiSelected">0</strong> pegawai dipilih</span>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="setAllMultiPegawai(true)">Pilih Semua</button>
+                  <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-secondary" onclick="setAllMultiPegawai(false)">Reset</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Pilihan Tanggal dd/mm/yyyy -->
+          <div class="mb-2">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label small fw-bold text-secondary mb-0">Pilih Tanggal (dd/mm/yyyy)</label>
+              <div class="form-check form-switch mb-0" id="switchRangeWrapper">
+                <input class="form-check-input" type="checkbox" id="checkRentang" onchange="toggleRentangMode()">
+                <label class="form-check-label small text-secondary" for="checkRentang">Multi-hari (Rentang)</label>
+              </div>
+            </div>
+
+            <div class="row g-2">
+              <div class="col" id="colTglMulai">
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-calendar-event text-primary"></i></span>
+                  <input type="text" id="inputTglMulai" class="form-control bg-white" placeholder="dd/mm/yyyy" required>
+                </div>
+              </div>
+              <div class="col-6 d-none" id="colTglSelesai">
+                <div class="input-group">
+                  <span class="input-group-text bg-light small">s.d.</span>
+                  <input type="text" id="inputTglSelesai" class="form-control bg-white" placeholder="dd/mm/yyyy">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hasil Konversi Otomatis -->
+          <div class="conversion-box mb-3">
+            <div class="text-secondary mb-1" style="font-size:0.72rem;">Konversi otomatis ke kolom Sheet Kalender:</div>
+            <div class="d-flex flex-wrap gap-2" id="previewBadges"></div>
+          </div>
+
+          <!-- 3. Pilihan Jenis Kegiatan (4 Klasifikasi Resmi) -->
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-secondary mb-1">Jenis Kegiatan</label>
+            <input type="hidden" id="inputJenis" value="Pendataan & Lapangan">
+            <div class="jenis-grid" id="jenisSelectorGrid">
+              <div class="jenis-option-card selected" data-jenis="Pendataan & Lapangan" data-cat="lapangan" onclick="selectJenisCard(this)">
+                <span class="jenis-dot bg-cat-lapangan"></span>
+                <span>Pendataan & Lapangan</span>
+              </div>
+              <div class="jenis-option-card" data-jenis="Pelatihan & Konsultasi" data-cat="pelatihan" onclick="selectJenisCard(this)">
+                <span class="jenis-dot bg-cat-pelatihan"></span>
+                <span>Pelatihan & Konsultasi</span>
+              </div>
+              <div class="jenis-option-card" data-jenis="Supervisi & Pengawasan" data-cat="supervisi" onclick="selectJenisCard(this)">
+                <span class="jenis-dot bg-cat-supervisi"></span>
+                <span>Supervisi & Pengawasan</span>
+              </div>
+              <div class="jenis-option-card" data-jenis="Kegiatan Lainnya" data-cat="lainnya" onclick="selectJenisCard(this)">
+                <span class="jenis-dot bg-cat-lainnya"></span>
+                <span>Kegiatan Lainnya</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Input Teks Kegiatan -->
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-secondary mb-1">Kegiatan / Tujuan Perjalanan</label>
+            <textarea id="inputKegiatan" class="form-control" rows="3" placeholder="Ketik nama survei, kegiatan lapangan, atau rincian perjalanan dinas..." required></textarea>
+          </div>
+
+          <!-- Area Peringatan Bentrok -->
+          <div id="alertFormArea" class="mb-3"></div>
+
+          <!-- Tombol Aksi Modal -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+            <div class="d-flex gap-1">
+              <button type="button" id="btnHapusJadwal" class="btn btn-outline-danger btn-sm d-none" onclick="konfirmasiHapus()" title="Hapus jadwal ini">
+                <i class="bi bi-trash3"></i>
+              </button>
+              <button type="button" id="btnCopyJadwal" class="btn btn-outline-success btn-sm d-none" onclick="aktifkanModeSalinDariModal()" title="Salin kegiatan ini ke pegawai atau tanggal lain">
+                <i class="bi bi-copy me-1"></i>Salin Kegiatan
+              </button>
+              <button type="button" id="btnQuickPasteMatrix" class="btn btn-outline-secondary btn-sm d-none" onclick="startQuickPasteFromModal()" title="Tempel cepat dengan klik sel di tabel Matriks">
+                <i class="bi bi-clipboard2-plus me-1"></i>Tempel Cepat
+              </button>
+            </div>
+
+            <div class="ms-auto d-flex gap-2">
+              <button type="button" class="btn btn-light btn-sm px-3 border" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" id="btnSubmitForm" class="btn btn-primary btn-sm px-4 fw-semibold">
+                <i class="bi bi-check2-circle me-1"></i> Simpan
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL DAFTAR HARIAN (+LAINNYA DI VIEW BULANAN) ================= -->
+<div class="modal fade" id="modalHarian" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+      <div class="modal-header" style="background: var(--bps-navy); color: #fff; border-radius: 14px 14px 0 0;">
+        <h6 class="modal-title fw-bold" id="modalHarianTitle">Daftar Kegiatan Tanggal</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div id="modalHarianList" class="mb-3" style="max-height: 55vh; overflow-y: auto;"></div>
+        <div class="text-end border-top pt-3">
+          <button type="button" class="btn btn-primary btn-sm px-3" id="btnTambahDariHarian">
+            <i class="bi bi-plus-lg me-1"></i> Tambah Jadwal di Tanggal Ini
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
+
+<script>
+  /**
+   * URL Web App Deployment Google Apps Script (/exec)
+   */
+  const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbywaphTNELP0LWbIAYMS-DUn5YE5teNY1zZbMzZCAFb2tkpfxKC3p7Gni9MPdnrBHHGuA/exec';
+
+  /**
+   * Helper Fetch API ke Google Apps Script (Bebas CORS Preflight untuk GitHub Pages)
+   */
+  async function callGasApi(action, payload = {}) {
+    if (action === 'getAppData') {
+      const url = `${GAS_API_URL}?action=getAppData&_ts=${Date.now()}`;
+      const response = await fetch(url, {
+        method: 'GET',
+        redirect: 'follow'
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP Error ${response.status}`);
+      }
+      return await response.json();
+    } else {
+      const response = await fetch(GAS_API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify({ action: action, payload: payload })
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP Error ${response.status}`);
+      }
+      return await response.json();
+    }
+  }
+
+  const BULAN_NAMA = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+  const HARI_SINGKAT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+  const JENIS_TO_CAT = {
+    'pendataan & lapangan': 'lapangan',
+    'pelatihan & konsultasi': 'pelatihan',
+    'supervisi & pengawasan': 'supervisi',
+    'kegiatan lainnya': 'lainnya'
+  };
+
+  const now = new Date();
+  let state = {
+    pegawai: [],
+    empByKey: new Map(),
+    jadwal: [],
+    hariLibur: {},
+    activeMonth: now.getMonth(),
+    activeYear: now.getFullYear(),
+    activeView: 'matriks',
+    activeCategories: {
+      lapangan: true,
+      pelatihan: true,
+      supervisi: true,
+      lainnya: true
+    },
+    quickPasteData: null
+  };
+
+  let fpMulai, fpSelesai;
+  let bsModalForm, bsModalHarian;
+  let currentCellRecords = [];
+
+  document.addEventListener('DOMContentLoaded', () => {
+    bsModalForm = new bootstrap.Modal(document.getElementById('modalForm'));
+    bsModalHarian = new bootstrap.Modal(document.getElementById('modalHarian'));
+
+    initDatePickers();
+    initJumpDropdown();
+    reloadFromServer(true);
+
+    document.getElementById('jadwalForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      submitJadwalForm(null);
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && state.quickPasteData) {
+        deactivateQuickPaste();
+      }
+    });
+  });
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function formatDDMMYYYY(d, mIdx, y) { return `${pad2(d)}/${pad2(mIdx + 1)}/${y}`; }
+  function getIsoKey(d, mIdx, y) { return `${y}-${pad2(mIdx + 1)}-${pad2(d)}`; }
+
+  function getCategoryFromJenis(jenis) {
+    const key = String(jenis || '').trim().toLowerCase();
+    return JENIS_TO_CAT[key] || 'lainnya';
+  }
+
+  function setJenisValue(jenisStr) {
+    const target = String(jenisStr || 'Pendataan & Lapangan').trim();
+    let matchedCard = null;
+    document.querySelectorAll('#jenisSelectorGrid .jenis-option-card').forEach(card => {
+      const isMatch = card.dataset.jenis.toLowerCase() === target.toLowerCase();
+      card.classList.toggle('selected', isMatch);
+      if (isMatch) matchedCard = card;
+    });
+
+    if (!matchedCard) {
+      const fallback = document.querySelector('#jenisSelectorGrid .jenis-option-card[data-cat="lainnya"]');
+      if (fallback) {
+        fallback.classList.add('selected');
+        matchedCard = fallback;
+      }
+    }
+    document.getElementById('inputJenis').value = matchedCard ? matchedCard.dataset.jenis : 'Pendataan & Lapangan';
+    updateConversionPreview();
+  }
+
+  function selectJenisCard(cardEl) {
+    document.querySelectorAll('#jenisSelectorGrid .jenis-option-card').forEach(c => c.classList.remove('selected'));
+    cardEl.classList.add('selected');
+    document.getElementById('inputJenis').value = cardEl.dataset.jenis;
+    updateConversionPreview();
+  }
+
+  function initDatePickers() {
+    fpMulai = flatpickr('#inputTglMulai', {
+      locale: 'id',
+      dateFormat: 'd/m/Y',
+      allowInput: true,
+      onChange: function(selectedDates) {
+        if (selectedDates[0] && fpSelesai) {
+          const endSelected = fpSelesai.selectedDates[0];
+          if (!endSelected || endSelected < selectedDates[0]) {
+            fpSelesai.setDate(selectedDates[0], false);
+          }
+        }
+        updateConversionPreview();
+      }
+    });
+
+    fpSelesai = flatpickr('#inputTglSelesai', {
+      locale: 'id',
+      dateFormat: 'd/m/Y',
+      allowInput: true,
+      onChange: function() { updateConversionPreview(); }
+    });
+
+    document.getElementById('inputTglMulai').addEventListener('input', updateConversionPreview);
+    document.getElementById('inputTglSelesai').addEventListener('input', updateConversionPreview);
+  }
+
+  function initJumpDropdown() {
+    const sel = document.getElementById('jumpMonthSelect');
+    sel.innerHTML = BULAN_NAMA.map((b, i) => `<option value="${i}">${b}</option>`).join('');
+  }
+
+  function reloadFromServer(isFirstLoad) {
+    const overlay = document.getElementById('loadingOverlay');
+    overlay.style.display = 'flex';
+
+    callGasApi('getAppData')
+      .then(res => {
+        overlay.style.display = 'none';
+        if (!res || !res.sukses) {
+          alert(res ? res.pesan : 'Gagal terhubung ke server Apps Script.');
+          return;
+        }
+        applyServerState(res);
+
+        if (isFirstLoad) {
+          const hasCurrentMonth = state.jadwal.some(
+            j => j.bulanIdx === state.activeMonth && j.tahun === state.activeYear
+          );
+          if (!hasCurrentMonth && state.jadwal.length > 0) {
+            const latest = state.jadwal[state.jadwal.length - 1];
+            state.activeMonth = latest.bulanIdx;
+            state.activeYear = latest.tahun;
+          }
+        }
+        renderActiveView();
+      })
+      .catch(err => {
+        overlay.style.display = 'none';
+        alert('Gagal memuat data dari Apps Script. Pastikan Code.gs terbaru sudah di-Deploy (New version) dengan akses "Anyone".\n\nDetail: ' + err.message);
+      });
+  }
+
+  function applyServerState(dataObj) {
+    state.pegawai = dataObj.pegawai || [];
+    state.jadwal = dataObj.jadwal || [];
+    state.hariLibur = dataObj.hariLibur || {};
+    state.empByKey = new Map();
+    state.pegawai.forEach(emp => state.empByKey.set(emp.key, emp));
+
+    document.getElementById('statPegawaiAktif').textContent = state.pegawai.length;
+
+    const sel = document.getElementById('inputPegawaiKey');
+    sel.innerHTML = '<option value="">-- Pilih Pegawai Aktif --</option>' +
+      state.pegawai.map(p => `<option value="${escapeHtml(p.key)}">${escapeHtml(p.nama)}</option>`).join('');
+
+    const multiBox = document.getElementById('multiPegawaiChecklist');
+    multiBox.innerHTML = state.pegawai.map((p, idx) => `
+      <div class="form-check multi-emp-item" data-search-text="${escapeHtml((p.nama + ' ' + p.nip).toLowerCase())}">
+        <input class="form-check-input multi-emp-cb" type="checkbox" value="${escapeHtml(p.key)}" id="empCb_${idx}" onchange="updateMultiSelectedCount()">
+        <label class="form-check-label d-flex justify-content-between" for="empCb_${idx}">
+          <span>${escapeHtml(p.nama)}</span>
+          <span class="text-muted" style="font-size:0.72rem;">${escapeHtml(p.nip || '')}</span>
+        </label>
+      </div>
+    `).join('');
+  }
+
+  /* ================= NAVIGASI & FILTER ================= */
+  function changeMonth(delta) {
+    let m = state.activeMonth + delta;
+    let y = state.activeYear;
+    if (m < 0) { m = 11; y--; }
+    if (m > 11) { m = 0; y++; }
+    state.activeMonth = m;
+    state.activeYear = y;
+    renderActiveView();
+  }
+
+  function goToday() {
+    const t = new Date();
+    state.activeMonth = t.getMonth();
+    state.activeYear = t.getFullYear();
+    renderActiveView();
+  }
+
+  function applyJumpMonthYear() {
+    const m = parseInt(document.getElementById('jumpMonthSelect').value, 10);
+    const y = parseInt(document.getElementById('jumpYearInput').value, 10);
+    if (!isNaN(m) && !isNaN(y) && y >= 2000 && y <= 2100) {
+      state.activeMonth = m;
+      state.activeYear = y;
+      renderActiveView();
+    }
+  }
+
+  function switchView(viewName) {
+    if (viewName !== 'matriks' && state.quickPasteData) {
+      deactivateQuickPaste();
+    }
+    state.activeView = viewName;
+    document.getElementById('btnViewMatriks').classList.toggle('active', viewName === 'matriks');
+    document.getElementById('btnViewKalender').classList.toggle('active', viewName === 'kalender');
+    document.getElementById('btnViewList').classList.toggle('active', viewName === 'list');
+    document.getElementById('hintMatriks').style.display = viewName === 'matriks' ? 'flex' : 'none';
+    renderActiveView();
+  }
+
+  function toggleCategoryFilter(cat, btnEl) {
+    state.activeCategories[cat] = !state.activeCategories[cat];
+    btnEl.classList.toggle('inactive', !state.activeCategories[cat]);
+    const icon = btnEl.querySelector('i');
+    icon.className = state.activeCategories[cat] ? 'bi bi-check-square-fill' : 'bi bi-square';
+    renderActiveView();
+  }
+
+  /* ================= RENDER ENGINE UTAMA ================= */
+  function renderActiveView() {
+    const m = state.activeMonth;
+    const y = state.activeYear;
+
+    document.getElementById('labelBulanTahun').textContent = `${BULAN_NAMA[m]} ${y}`;
+    document.getElementById('jumpMonthSelect').value = m;
+    document.getElementById('jumpYearInput').value = y;
+
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+    const monthRecords = state.jadwal.filter(item => {
+      if (item.bulanIdx !== m || item.tahun !== y) return false;
+      const cat = getCategoryFromJenis(item.jenis);
+      if (!state.activeCategories[cat]) return false;
+      if (q) {
+        const matchNama = item.nama.toLowerCase().includes(q);
+        const matchNip = String(item.nip || '').toLowerCase().includes(q);
+        const matchKeg = item.kegiatan.toLowerCase().includes(q);
+        const matchJenis = String(item.jenis || '').toLowerCase().includes(q);
+        if (!matchNama && !matchNip && !matchKeg && !matchJenis) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('statBulanIni').textContent = monthRecords.length;
+
+    const container = document.getElementById('viewContainer');
+    hideTooltip();
+
+    if (state.activeView === 'matriks') {
+      renderMatriksView(container, m, y, monthRecords, q);
+    } else if (state.activeView === 'kalender') {
+      renderKalenderBulananView(container, m, y, monthRecords);
+    } else {
+      renderListView(container, m, y, monthRecords);
+    }
+  }
+
+  /* ================= 1. TAMPILAN MATRIKS ================= */
+  function renderMatriksView(container, m, y, monthRecords, searchQuery) {
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const today = new Date();
+    const isThisMonthYear = (today.getMonth() === m && today.getFullYear() === y);
+
+    const cellMap = new Map();
+    const empKeyWithMatch = new Set();
+
+    monthRecords.forEach(rec => {
+      const k = `${rec.empKey}|${rec.tanggal}`;
+      if (!cellMap.has(k)) cellMap.set(k, []);
+      cellMap.get(k).push(rec);
+      empKeyWithMatch.add(rec.empKey);
+    });
+
+    const pegawaiFiltered = state.pegawai.filter(emp => {
+      if (!searchQuery) return true;
+      return emp.nama.toLowerCase().includes(searchQuery) ||
+             String(emp.nip || '').toLowerCase().includes(searchQuery) ||
+             empKeyWithMatch.has(emp.key);
+    });
+
+    const dayMeta = [];
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dt = new Date(y, m, d);
+      const dow = dt.getDay();
+      const iso = getIsoKey(d, m, y);
+      const holidayName = state.hariLibur[iso] || '';
+      const isOff = (dow === 0 || dow === 6 || Boolean(holidayName));
+      const isToday = isThisMonthYear && today.getDate() === d;
+      dayMeta.push({ d, dow, holidayName, isOff, isToday });
+    }
+
+    let html = `<div class="matrix-wrapper"><table class="matrix-table" id="matrixTable">`;
+    html += `<thead><tr>
+      <th rowspan="2" class="col-no">No</th>
+      <th rowspan="2" class="col-nama">NAMA PEGAWAI</th>
+      <th colspan="${daysInMonth}" class="th-month-banner">${BULAN_NAMA[m].toUpperCase()} ${y}</th>
+    </tr><tr>`;
+
+    dayMeta.forEach(dm => {
+      const cls = [
+        'th-day',
+        dm.isOff ? 'is-offday' : '',
+        dm.isToday ? 'is-today' : '',
+        dm.holidayName ? 'has-holiday-note' : ''
+      ].filter(Boolean).join(' ');
+      const dataHoliday = dm.holidayName ? `data-holiday="${escapeHtml(dm.holidayName)}" data-day="${dm.d}"` : '';
+      html += `<th class="${cls}" ${dataHoliday}>
+        <span class="day-num">${dm.d}</span>
+        <span class="day-name">${HARI_SINGKAT[dm.dow]}</span>
+      </th>`;
+    });
+    html += `</tr></thead><tbody>`;
+
+    if (pegawaiFiltered.length === 0) {
+      html += `<tr><td colspan="${daysInMonth + 2}" class="text-center py-4 text-secondary">Tidak ada pegawai aktif atau jadwal yang cocok dengan pencarian.</td></tr>`;
+    } else {
+      pegawaiFiltered.forEach((emp, idx) => {
+        const tooltipNama = emp.nip ? `${emp.nama} (NIP: ${emp.nip})` : emp.nama;
+        html += `<tr>
+          <td class="col-no">${idx + 1}</td>
+          <td class="col-nama" title="${escapeHtml(tooltipNama)}">${escapeHtml(emp.nama)}</td>`;
+
+        dayMeta.forEach(dm => {
+          const key = `${emp.key}|${dm.d}`;
+          const items = cellMap.get(key) || [];
+          const cellClasses = [
+            'matrix-cell',
+            dm.isOff ? 'is-offday' : '',
+            dm.isToday ? 'is-today' : '',
+            items.length === 0 ? 'empty-cell' : 'filled-cell'
+          ].filter(Boolean).join(' ');
+
+          let inner = '';
+          items.forEach(it => {
+            const cat = getCategoryFromJenis(it.jenis);
+            inner += `<span class="cell-badge bg-cat-${cat}">${escapeHtml(it.kegiatan)}</span>`;
+          });
+
+          html += `<td class="${cellClasses}" data-emp-key="${escapeHtml(emp.key)}" data-day="${dm.d}">${inner}</td>`;
+        });
+
+        html += `</tr>`;
+      });
+    }
+
+    html += `</tbody></table></div>`;
+    container.innerHTML = html;
+
+    const tbl = document.getElementById('matrixTable');
+    tbl.addEventListener('click', e => {
+      const td = e.target.closest('td.matrix-cell');
+      if (!td) return;
+      const empKey = td.dataset.empKey;
+      const day = parseInt(td.dataset.day, 10);
+      if (!empKey || !day) return;
+
+      if (state.quickPasteData) {
+        executeQuickPasteCell(td, empKey, day, m, y);
+      } else {
+        handleMatrixCellClick(empKey, day, m, y);
+      }
+    });
+
+    tbl.addEventListener('mouseover', e => {
+      const thHol = e.target.closest('th.has-holiday-note');
+      if (thHol) {
+        showHolidayHeaderTooltip(e, parseInt(thHol.dataset.day, 10), m, y, thHol.dataset.holiday);
+        return;
+      }
+
+      const td = e.target.closest('td.matrix-cell');
+      if (!td) { hideTooltip(); return; }
+      const empKey = td.dataset.empKey;
+      const day = parseInt(td.dataset.day, 10);
+      const emp = state.empByKey.get(empKey);
+      const recs = cellMap.get(`${empKey}|${day}`) || [];
+      const holiday = state.hariLibur[getIsoKey(day, m, y)] || '';
+
+      if (emp && (recs.length > 0 || holiday)) {
+        showCellTooltip(e, emp, day, m, y, recs, holiday);
+      } else {
+        hideTooltip();
+      }
+    });
+
+    tbl.addEventListener('mousemove', moveTooltip);
+    tbl.addEventListener('mouseleave', hideTooltip);
+  }
+
+  /* ================= 2. TAMPILAN KALENDER BULANAN ================= */
+  function renderKalenderBulananView(container, m, y, monthRecords) {
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const firstDow = new Date(y, m, 1).getDay();
+    const startOffset = (firstDow + 6) % 7;
+    const prevMonthDays = new Date(y, m, 0).getDate();
+
+    const byDay = new Map();
+    monthRecords.forEach(r => {
+      if (!byDay.has(r.tanggal)) byDay.set(r.tanggal, []);
+      byDay.get(r.tanggal).push(r);
+    });
+
+    const today = new Date();
+    const isThisMonthYear = (today.getMonth() === m && today.getFullYear() === y);
+
+    let html = `<div class="cal-grid-header">
+      <div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div><div>Min</div>
+    </div><div class="cal-grid-body">`;
+
+    const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+    for (let i = 0; i < totalCells; i++) {
+      if (i < startOffset) {
+        const prevNum = prevMonthDays - startOffset + i + 1;
+        html += `<div class="cal-day-box other-month">
+          <div class="cal-day-top"><span class="cal-date-num text-muted">${prevNum}</span></div>
+        </div>`;
+      } else if (i >= startOffset + daysInMonth) {
+        html += `<div class="cal-day-box other-month"></div>`;
+      } else {
+        const d = i - startOffset + 1;
+        const dow = new Date(y, m, d).getDay();
+        const iso = getIsoKey(d, m, y);
+        const holiday = state.hariLibur[iso] || '';
+        const isOff = (dow === 0 || dow === 6 || Boolean(holiday));
+        const isToday = isThisMonthYear && today.getDate() === d;
+        const items = byDay.get(d) || [];
+
+        const cls = [
+          'cal-day-box',
+          isOff ? 'cal-offday' : '',
+          isToday ? 'cal-today' : ''
+        ].filter(Boolean).join(' ');
+
+        html += `<div class="${cls}">
+          <div class="cal-day-top">
+            <button type="button" class="cal-add-mini" data-add-day="${d}" title="Tambah kegiatan tanggal ${d}">
+              <i class="bi bi-plus"></i>
+            </button>
+            ${holiday ? `<span class="badge bg-danger-subtle text-danger fw-medium text-truncate" style="font-size:0.64rem;max-width:135px;" title="${escapeHtml(holiday)}">${escapeHtml(holiday)}</span>` : ''}
+            <span class="cal-date-num">${d}</span>
+          </div>`;
+
+        const maxShow = 3;
+        items.slice(0, maxShow).forEach(it => {
+          const cat = getCategoryFromJenis(it.jenis);
+          const namaPendek = it.nama.split(',')[0];
+          html += `<div class="cal-event-bar bg-cat-${cat}" data-edit-id="${escapeHtml(it.id)}" title="${escapeHtml(it.jenis + ' — ' + it.nama + ': ' + it.kegiatan)}">
+            <span class="ev-text">${escapeHtml(namaPendek)} — ${escapeHtml(it.kegiatan)}</span>
+            <i class="bi bi-box-arrow-up-right" style="font-size:0.65rem;flex-shrink:0;"></i>
+          </div>`;
+        });
+
+        if (items.length > maxShow) {
+          const sisa = items.length - maxShow;
+          html += `<div class="cal-more-link" data-more-day="${d}">+${sisa} lainnya</div>`;
+        }
+
+        html += `</div>`;
+      }
+    }
+
+    html += `</div>`;
+    container.innerHTML = html;
+
+    container.querySelectorAll('[data-add-day]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        openFormModalBaru('', parseInt(btn.dataset.addDay, 10), m, y);
+      });
+    });
+
+    container.querySelectorAll('[data-edit-id]').forEach(bar => {
+      bar.addEventListener('click', e => {
+        e.stopPropagation();
+        const rec = state.jadwal.find(j => String(j.id) === String(bar.dataset.editId));
+        if (rec) openFormModalEdit(rec, [rec]);
+      });
+    });
+
+    container.querySelectorAll('[data-more-day]').forEach(link => {
+      link.addEventListener('click', () => {
+        const day = parseInt(link.dataset.moreDay, 10);
+        openModalHarian(day, m, y, byDay.get(day) || []);
+      });
+    });
+  }
+
+  /* ================= 3. TAMPILAN LIST ================= */
+  function renderListView(container, m, y, monthRecords) {
+    if (monthRecords.length === 0) {
+      container.innerHTML = `<div class="text-center py-5 text-secondary">
+        <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
+        Belum ada jadwal perjalanan pada <strong>${BULAN_NAMA[m]} ${y}</strong>.
+      </div>`;
+      return;
+    }
+
+    const sorted = [...monthRecords].sort((a, b) => a.tanggal - b.tanggal || a.nama.localeCompare(b.nama));
+
+    let html = `<div class="table-responsive"><table class="table table-hover align-middle mb-0" style="font-size:0.84rem;">
+      <thead class="table-light">
+        <tr>
+          <th style="width:70px;">ID_Kal</th>
+          <th style="width:140px;">Tanggal</th>
+          <th style="width:260px;">Pegawai Aktif & NIP</th>
+          <th style="width:190px;">Jenis</th>
+          <th>Kegiatan / Rincian Perjalanan</th>
+          <th style="width:120px;" class="text-end">Aksi</th>
+        </tr>
+      </thead><tbody>`;
+
+    sorted.forEach(rec => {
+      const cat = getCategoryFromJenis(rec.jenis);
+      const holiday = state.hariLibur[getIsoKey(rec.tanggal, m, y)] || '';
+      html += `<tr>
+        <td class="text-secondary fw-semibold">#${escapeHtml(rec.id)}</td>
+        <td>
+          <span class="fw-semibold">${pad2(rec.tanggal)}/${pad2(m + 1)}/${y}</span>
+          <div class="text-secondary" style="font-size:0.73rem;">${rec.tanggal} ${rec.bulan} ${rec.tahun}</div>
+          ${holiday ? `<span class="badge bg-danger-subtle text-danger mt-1" style="font-size:0.65rem;">${escapeHtml(holiday)}</span>` : ''}
+        </td>
+        <td>
+          <div class="fw-semibold text-dark">${escapeHtml(rec.nama)}</div>
+          <div class="text-secondary" style="font-size:0.73rem;">NIP: ${escapeHtml(rec.nip || '-')}</div>
+        </td>
+        <td>
+          <span class="badge bg-cat-${cat} px-2 py-1 fw-semibold">${escapeHtml(rec.jenis)}</span>
+        </td>
+        <td>
+          <span style="white-space: pre-wrap;">${escapeHtml(rec.kegiatan)}</span>
+        </td>
+        <td class="text-end">
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-success" data-list-copy="${escapeHtml(rec.id)}" title="Salin kegiatan ini">
+              <i class="bi bi-copy"></i>
+            </button>
+            <button class="btn btn-outline-primary" data-list-edit="${escapeHtml(rec.id)}" title="Edit jadwal">
+              <i class="bi bi-pencil-square"></i>
+            </button>
+          </div>
+        </td>
+      </tr>`;
+    });
+
+    html += `</tbody></table></div>`;
+    container.innerHTML = html;
+
+    container.querySelectorAll('[data-list-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rec = state.jadwal.find(j => String(j.id) === String(btn.dataset.listEdit));
+        if (rec) openFormModalEdit(rec, [rec]);
+      });
+    });
+
+    container.querySelectorAll('[data-list-copy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rec = state.jadwal.find(j => String(j.id) === String(btn.dataset.listCopy));
+        if (rec) openFormModalCopy(rec);
+      });
+    });
+  }
+
+  /* ================= TOOLTIP HOVER ================= */
+  function showHolidayHeaderTooltip(e, day, m, y, holidayNote) {
+    const tt = document.getElementById('floatingTooltip');
+    tt.innerHTML = `
+      <div class="fw-bold text-warning"><i class="bi bi-calendar-heart me-1"></i>Hari Libur</div>
+      <div class="text-white fw-semibold mt-1">${escapeHtml(holidayNote)}</div>
+      <div class="text-secondary mt-1" style="font-size:0.71rem;">${day} ${BULAN_NAMA[m]} ${y}</div>
+    `;
+    tt.style.display = 'block';
+    moveTooltip(e);
+  }
+
+  function showCellTooltip(e, emp, day, m, y, recs, holiday) {
+    const tt = document.getElementById('floatingTooltip');
+    let html = `<div class="fw-bold text-white">${escapeHtml(emp.nama)}</div>
+      <div class="text-secondary" style="font-size:0.7rem;">NIP: ${escapeHtml(emp.nip || '-')}</div>
+      <div class="text-info mt-1" style="font-size:0.72rem;">${formatDDMMYYYY(day, m, y)} (${day} ${BULAN_NAMA[m]} ${y})</div>`;
+
+    if (holiday) {
+      html += `<div class="text-warning fw-semibold mt-1" style="font-size:0.73rem;"><i class="bi bi-flag-fill me-1"></i>${escapeHtml(holiday)}</div>`;
+    }
+
+    recs.forEach(r => {
+      const cat = getCategoryFromJenis(r.jenis);
+      html += `<div class="border-top border-secondary mt-2 pt-1">
+        <span class="badge bg-cat-${cat}" style="font-size:0.65rem;">${escapeHtml(r.jenis)}</span>
+        <div class="tt-kegiatan">${escapeHtml(r.kegiatan)}</div>
+      </div>`;
+    });
+
+    if (recs.length > 0) {
+      html += `<div class="text-secondary mt-1" style="font-size:0.68rem;">Klik sel untuk edit / salin kegiatan</div>`;
+    } else {
+      html += `<div class="text-secondary mt-1" style="font-size:0.68rem;">Klik sel untuk tambah jadwal</div>`;
+    }
+
+    tt.innerHTML = html;
+    tt.style.display = 'block';
+    moveTooltip(e);
+  }
+
+  function moveTooltip(e) {
+    const tt = document.getElementById('floatingTooltip');
+    if (tt.style.display !== 'block') return;
+    let x = e.clientX + 14;
+    let y = e.clientY + 14;
+    if (x + 350 > window.innerWidth) x = e.clientX - 340;
+    if (y + 160 > window.innerHeight) y = e.clientY - 140;
+    tt.style.left = x + 'px';
+    tt.style.top = y + 'px';
+  }
+
+  function hideTooltip() {
+    document.getElementById('floatingTooltip').style.display = 'none';
+  }
+
+  /* ================= MODAL INPUT, EDIT, DAN COPY KEGIATAN ================= */
+  function handleMatrixCellClick(empKey, day, m, y) {
+    const existing = state.jadwal.filter(
+      j => j.empKey === empKey && j.tanggal === day && j.bulanIdx === m && j.tahun === y
+    );
+    if (existing.length > 0) {
+      openFormModalEdit(existing[0], existing);
+    } else {
+      openFormModalBaru(empKey, day, m, y);
+    }
+  }
+
+  function resetModalBaseUI(headerColor) {
+    document.getElementById('modalHeaderBar').style.background = headerColor || 'var(--bps-navy)';
+    document.getElementById('alertFormArea').innerHTML = '';
+    document.getElementById('filterMultiPegawai').value = '';
+    filterMultiPegawaiList();
+    setAllMultiPegawai(false);
+  }
+
+  function openFormModalBaru(empKey = '', day = null, m = state.activeMonth, y = state.activeYear) {
+    currentCellRecords = [];
+    resetModalBaseUI('var(--bps-navy)');
+
+    document.getElementById('modalFormTitle').textContent = 'Tambah Jadwal Perjalanan';
+    document.getElementById('copyInfoBanner').classList.add('d-none');
+    document.getElementById('existingCellListWrapper').classList.add('d-none');
+
+    document.getElementById('formMode').value = 'add';
+    document.getElementById('formIdKal').value = '';
+    document.getElementById('formRowNum').value = '';
+
+    document.getElementById('btnHapusJadwal').classList.add('d-none');
+    document.getElementById('btnCopyJadwal').classList.add('d-none');
+    document.getElementById('btnQuickPasteMatrix').classList.add('d-none');
+
+    document.getElementById('switchMultiEmpWrapper').classList.remove('d-none');
+    document.getElementById('checkMultiPegawai').checked = false;
+    toggleMultiPegawaiMode();
+
+    document.getElementById('switchRangeWrapper').classList.remove('d-none');
+    document.getElementById('checkRentang').checked = false;
+    toggleRentangMode();
+
+    document.getElementById('inputPegawaiKey').value = empKey || '';
+    updateNipInfoPreview();
+    setJenisValue('Pendataan & Lapangan');
+    document.getElementById('inputKegiatan').value = '';
+
+    const defaultDay = day || new Date().getDate();
+    const maxDay = new Date(y, m + 1, 0).getDate();
+    const targetDate = new Date(y, m, Math.min(defaultDay, maxDay));
+
+    fpMulai.setDate(targetDate, false);
+    fpSelesai.setDate(targetDate, false);
+    updateConversionPreview();
+
+    bsModalForm.show();
+    setTimeout(() => {
+      if (empKey) document.getElementById('inputKegiatan').focus();
+      else document.getElementById('inputPegawaiKey').focus();
+    }, 220);
+  }
+
+  function openFormModalEdit(activeRec, allRecsInCell) {
+    currentCellRecords = allRecsInCell || [activeRec];
+    resetModalBaseUI('var(--bps-navy)');
+
+    document.getElementById('modalFormTitle').textContent = `Edit Jadwal Perjalanan (#${activeRec.id})`;
+    document.getElementById('copyInfoBanner').classList.add('d-none');
+    document.getElementById('formMode').value = 'edit';
+    document.getElementById('formIdKal').value = activeRec.id;
+    document.getElementById('formRowNum').value = activeRec.rowNum || '';
+
+    document.getElementById('btnHapusJadwal').classList.remove('d-none');
+    document.getElementById('btnCopyJadwal').classList.remove('d-none');
+    document.getElementById('btnQuickPasteMatrix').classList.remove('d-none');
+
+    document.getElementById('checkMultiPegawai').checked = false;
+    toggleMultiPegawaiMode();
+    document.getElementById('switchMultiEmpWrapper').classList.add('d-none');
+
+    document.getElementById('checkRentang').checked = false;
+    toggleRentangMode();
+    document.getElementById('switchRangeWrapper').classList.add('d-none');
+
+    const listWrap = document.getElementById('existingCellListWrapper');
+    const listContainer = document.getElementById('existingCellItems');
+    listWrap.classList.remove('d-none');
+    listContainer.innerHTML = currentCellRecords.map(r => {
+      const isAct = String(r.id) === String(activeRec.id);
+      return `<button type="button" class="list-group-item list-group-item-action py-2 px-3 small d-flex justify-content-between align-items-center ${isAct ? 'active' : ''}" data-pick-id="${escapeHtml(r.id)}">
+        <span class="text-truncate me-2">#${escapeHtml(r.id)} — ${escapeHtml(r.kegiatan)} (${escapeHtml(r.jenis)})</span>
+        <span class="badge ${isAct ? 'bg-light text-primary' : 'bg-secondary'}">Edit</span>
+      </button>`;
+    }).join('');
+
+    listContainer.querySelectorAll('[data-pick-id]').forEach(b => {
+      b.addEventListener('click', () => {
+        const picked = currentCellRecords.find(x => String(x.id) === String(b.dataset.pickId));
+        if (picked) openFormModalEdit(picked, currentCellRecords);
+      });
+    });
+
+    document.getElementById('inputPegawaiKey').value = activeRec.empKey;
+    updateNipInfoPreview();
+
+    const targetDate = new Date(activeRec.tahun, activeRec.bulanIdx, activeRec.tanggal);
+    fpMulai.setDate(targetDate, false);
+    fpSelesai.setDate(targetDate, false);
+
+    setJenisValue(activeRec.jenis);
+    document.getElementById('inputKegiatan').value = activeRec.kegiatan;
+
+    updateConversionPreview();
+    bsModalForm.show();
+  }
+
+  function openFormModalCopy(sourceRec) {
+    currentCellRecords = [];
+    resetModalBaseUI('var(--bps-teal)');
+
+    document.getElementById('modalFormTitle').textContent = 'Salin Jadwal Kegiatan';
+    document.getElementById('copyInfoBanner').classList.remove('d-none');
+    document.getElementById('existingCellListWrapper').classList.add('d-none');
+
+    document.getElementById('formMode').value = 'add';
+    document.getElementById('formIdKal').value = '';
+    document.getElementById('formRowNum').value = '';
+
+    document.getElementById('btnHapusJadwal').classList.add('d-none');
+    document.getElementById('btnCopyJadwal').classList.add('d-none');
+    document.getElementById('btnQuickPasteMatrix').classList.remove('d-none');
+
+    document.getElementById('switchMultiEmpWrapper').classList.remove('d-none');
+    document.getElementById('checkMultiPegawai').checked = false;
+    toggleMultiPegawaiMode();
+
+    document.getElementById('switchRangeWrapper').classList.remove('d-none');
+    document.getElementById('checkRentang').checked = false;
+    toggleRentangMode();
+
+    document.getElementById('inputPegawaiKey').value = sourceRec.empKey || '';
+    updateNipInfoPreview();
+
+    const targetDate = new Date(sourceRec.tahun, sourceRec.bulanIdx, sourceRec.tanggal);
+    fpMulai.setDate(targetDate, false);
+    fpSelesai.setDate(targetDate, false);
+
+    setJenisValue(sourceRec.jenis || 'Pendataan & Lapangan');
+    document.getElementById('inputKegiatan').value = sourceRec.kegiatan || '';
+
+    updateConversionPreview();
+    bsModalForm.show();
+
+    setTimeout(() => {
+      document.getElementById('inputPegawaiKey').focus();
+    }, 220);
+  }
+
+  function aktifkanModeSalinDariModal() {
+    const empKey = document.getElementById('inputPegawaiKey').value;
+    const kegiatan = document.getElementById('inputKegiatan').value;
+    const jenis = document.getElementById('inputJenis').value;
+    const dObj = fpMulai.selectedDates[0] || new Date(state.activeYear, state.activeMonth, 1);
+
+    openFormModalCopy({
+      empKey: empKey,
+      tanggal: dObj.getDate(),
+      bulanIdx: dObj.getMonth(),
+      tahun: dObj.getFullYear(),
+      jenis: jenis,
+      kegiatan: kegiatan
+    });
+  }
+
+  function switchToAddAnotherInSameCell() {
+    const empKey = document.getElementById('inputPegawaiKey').value;
+    const dObj = fpMulai.selectedDates[0] || new Date(state.activeYear, state.activeMonth, 1);
+    openFormModalBaru(empKey, dObj.getDate(), dObj.getMonth(), dObj.getFullYear());
+  }
+
+  /* ================= MODE TEMPEL CEPAT (QUICK PASTE DI MATRIKS) ================= */
+  function startQuickPasteFromModal() {
+    const keg = document.getElementById('inputKegiatan').value.trim();
+    const jenis = document.getElementById('inputJenis').value;
+    if (!keg) {
+      alert('Isi teks Kegiatan terlebih dahulu sebelum menggunakan Tempel Cepat.');
+      return;
+    }
+    state.quickPasteData = { kegiatan: keg, jenis: jenis };
+    bsModalForm.hide();
+
+    if (state.activeView !== 'matriks') {
+      switchView('matriks');
+    }
+    document.body.classList.add('paste-mode-active');
+    document.getElementById('pasteBannerText').textContent = `"${keg}"`;
+    document.getElementById('pasteBannerJenis').textContent = jenis;
+    document.getElementById('pasteModeBanner').classList.remove('d-none');
+  }
+
+  function deactivateQuickPaste() {
+    state.quickPasteData = null;
+    document.body.classList.remove('paste-mode-active');
+    document.getElementById('pasteModeBanner').classList.add('d-none');
+  }
+
+  function executeQuickPasteCell(tdEl, empKey, day, m, y) {
+    if (!state.quickPasteData) return;
+    const { kegiatan, jenis } = state.quickPasteData;
+
+    const existing = state.jadwal.filter(
+      j => j.empKey === empKey && j.tanggal === day && j.bulanIdx === m && j.tahun === y
+    );
+    let aksiBentrok = null;
+    if (existing.length > 0) {
+      const sameItem = existing.some(
+        x => x.kegiatan.toLowerCase() === kegiatan.toLowerCase() && x.jenis.toLowerCase() === jenis.toLowerCase()
+      );
+      if (sameItem) return;
+      const ok = confirm(`Sel ini sudah berisi "${existing[0].kegiatan}".\nKlik OK untuk Menimpa, atau Cancel untuk batal.`);
+      if (!ok) return;
+      aksiBentrok = 'timpa';
+    }
+
+    tdEl.classList.add('pasting-cell');
+    tdEl.innerHTML = `<span class="badge bg-secondary w-100">...</span>`;
+
+    const payload = {
+      mode: 'add',
+      empKeys: [empKey],
+      tglMulai: formatDDMMYYYY(day, m, y),
+      isRange: false,
+      jenis: jenis,
+      kegiatan: kegiatan,
+      aksiBentrok: aksiBentrok
+    };
+
+    callGasApi('simpanJadwal', payload)
+      .then(res => {
+        tdEl.classList.remove('pasting-cell');
+        if (res.sukses && res.state && res.state.sukses) {
+          applyServerState(res.state);
+          renderActiveView();
+        } else {
+          alert(res.pesan || 'Gagal menempelkan kegiatan.');
+          renderActiveView();
+        }
+      })
+      .catch(err => {
+        tdEl.classList.remove('pasting-cell');
+        alert('Error: ' + err.message);
+        renderActiveView();
+      });
+  }
+
+  /* ================= HELPER MULTI-PEGAWAI & KONVERSI TANGGAL ================= */
+  function toggleMultiPegawaiMode() {
+    const isMulti = document.getElementById('checkMultiPegawai').checked;
+    document.getElementById('singlePegawaiWrapper').classList.toggle('d-none', isMulti);
+    document.getElementById('multiPegawaiWrapper').classList.toggle('d-none', !isMulti);
+    document.getElementById('inputPegawaiKey').required = !isMulti;
+
+    if (isMulti) {
+      const currentSingle = document.getElementById('inputPegawaiKey').value;
+      document.querySelectorAll('.multi-emp-cb').forEach(cb => {
+        cb.checked = (cb.value === currentSingle);
+      });
+      updateMultiSelectedCount();
+    }
+  }
+
+  function filterMultiPegawaiList() {
+    const q = document.getElementById('filterMultiPegawai').value.trim().toLowerCase();
+    document.querySelectorAll('#multiPegawaiChecklist .multi-emp-item').forEach(row => {
+      const txt = row.dataset.searchText || '';
+      row.classList.toggle('d-none', q !== '' && !txt.includes(q));
+    });
+  }
+
+  function setAllMultiPegawai(checked) {
+    document.querySelectorAll('#multiPegawaiChecklist .multi-emp-item:not(.d-none) .multi-emp-cb').forEach(cb => {
+      cb.checked = checked;
+    });
+    updateMultiSelectedCount();
+  }
+
+  function updateMultiSelectedCount() {
+    const count = document.querySelectorAll('.multi-emp-cb:checked').length;
+    document.getElementById('countMultiSelected').textContent = count;
+  }
+
+  function updateNipInfoPreview() {
+    const key = document.getElementById('inputPegawaiKey').value;
+    const emp = state.empByKey.get(key);
+    const el = document.getElementById('nipPreviewText');
+    if (emp) {
+      el.innerHTML = `<i class="bi bi-link-45deg text-primary"></i> Terhubung NIP: <strong>${escapeHtml(emp.nip || '-')}</strong>${emp.nipBps ? ` • NIP BPS: ${escapeHtml(emp.nipBps)}` : ''}`;
+    } else {
+      el.textContent = '';
+    }
+  }
+
+  function toggleRentangMode() {
+    const isRange = document.getElementById('checkRentang').checked;
+    document.getElementById('colTglSelesai').classList.toggle('d-none', !isRange);
+    updateConversionPreview();
+  }
+
+  function parseLocalDDMMYYYY(val) {
+    const parts = String(val || '').trim().split('/');
+    if (parts.length !== 3) return null;
+    const d = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    const y = parseInt(parts[2], 10);
+    if (isNaN(d) || isNaN(m) || isNaN(y) || m < 1 || m > 12 || d < 1 || d > 31) return null;
+    return { tanggal: d, bulan: BULAN_NAMA[m - 1], bulanIdx: m - 1, tahun: y };
+  }
+
+  function updateConversionPreview() {
+    const valMulai = document.getElementById('inputTglMulai').value;
+    const valSelesai = document.getElementById('inputTglSelesai').value;
+    const isRange = document.getElementById('checkRentang').checked;
+    const jenisVal = document.getElementById('inputJenis') ? document.getElementById('inputJenis').value : '';
+    const wrap = document.getElementById('previewBadges');
+
+    const p1 = parseLocalDDMMYYYY(valMulai);
+    if (!p1) {
+      wrap.innerHTML = `<span class="text-danger small">Masukkan format tanggal dd/mm/yyyy yang valid.</span>`;
+      return;
+    }
+
+    const iso1 = getIsoKey(p1.tanggal, p1.bulanIdx, p1.tahun);
+    const liburInfo = (!isRange && state.hariLibur[iso1])
+      ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-calendar-heart me-1"></i>${escapeHtml(state.hariLibur[iso1])}</span>`
+      : '';
+
+    if (!isRange) {
+      wrap.innerHTML = `
+        <span class="badge bg-white text-dark border">Tanggal: <strong class="text-primary">${p1.tanggal}</strong></span>
+        <span class="badge bg-white text-dark border">Bulan: <strong class="text-primary">${p1.bulan}</strong></span>
+        <span class="badge bg-white text-dark border">Tahun: <strong class="text-primary">${p1.tahun}</strong></span>
+        ${jenisVal ? `<span class="badge bg-white text-dark border">Jenis: <strong class="text-primary">${escapeHtml(jenisVal)}</strong></span>` : ''}
+        ${liburInfo}
+      `;
+    } else {
+      const p2 = parseLocalDDMMYYYY(valSelesai) || p1;
+      wrap.innerHTML = `
+        <span class="badge bg-white text-dark border">Dari: <strong class="text-primary">${p1.tanggal} ${p1.bulan} ${p1.tahun}</strong></span>
+        <span class="badge bg-white text-dark border">Sampai: <strong class="text-primary">${p2.tanggal} ${p2.bulan} ${p2.tahun}</strong></span>
+        ${jenisVal ? `<span class="badge bg-white text-dark border">Jenis: <strong class="text-primary">${escapeHtml(jenisVal)}</strong></span>` : ''}
+      `;
+    }
+  }
+
+  /* ================= SIMPAN & HAPUS KE BACKEND ================= */
+  function submitJadwalForm(aksiBentrok = null) {
+    const btn = document.getElementById('btnSubmitForm');
+    const alertArea = document.getElementById('alertFormArea');
+    const mode = document.getElementById('formMode').value;
+    const isMulti = (mode === 'add') && document.getElementById('checkMultiPegawai').checked;
+
+    let empKeys = [];
+    const singleKey = document.getElementById('inputPegawaiKey').value;
+
+    if (isMulti) {
+      empKeys = Array.from(document.querySelectorAll('.multi-emp-cb:checked')).map(cb => cb.value);
+      if (empKeys.length === 0) {
+        alertArea.innerHTML = `<div class="alert alert-danger py-2 px-3 small mb-0">Centang minimal satu pegawai aktif.</div>`;
+        return;
+      }
+    } else {
+      if (!singleKey) {
+        alertArea.innerHTML = `<div class="alert alert-danger py-2 px-3 small mb-0">Silakan pilih pegawai aktif terlebih dahulu.</div>`;
+        return;
+      }
+      empKeys = [singleKey];
+    }
+
+    const payload = {
+      mode: mode,
+      idKal: document.getElementById('formIdKal').value,
+      rowNum: parseInt(document.getElementById('formRowNum').value, 10) || null,
+      empKey: singleKey,
+      empKeys: empKeys,
+      tglMulai: document.getElementById('inputTglMulai').value,
+      tglSelesai: document.getElementById('inputTglSelesai').value,
+      isRange: document.getElementById('checkRentang').checked,
+      jenis: document.getElementById('inputJenis').value,
+      kegiatan: document.getElementById('inputKegiatan').value,
+      aksiBentrok: aksiBentrok
+    };
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
+    alertArea.innerHTML = '';
+
+    callGasApi('simpanJadwal', payload)
+      .then(res => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Simpan';
+
+        if (res.sukses) {
+          if (res.state && res.state.sukses) applyServerState(res.state);
+          const parsed = parseLocalDDMMYYYY(payload.tglMulai);
+          if (parsed) {
+            state.activeMonth = parsed.bulanIdx;
+            state.activeYear = parsed.tahun;
+          }
+          renderActiveView();
+          bsModalForm.hide();
+        } else if (res.kode === 'BENTROK') {
+          alertArea.innerHTML = `<div class="alert alert-warning py-2 px-3 small mb-0">
+            <div class="fw-semibold mb-2"><i class="bi bi-exclamation-triangle-fill me-1"></i>${escapeHtml(res.pesan)}</div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-warning btn-sm fw-semibold" onclick="submitJadwalForm('timpa')">Timpa Jadwal Lama</button>
+              <button type="button" class="btn btn-outline-primary btn-sm bg-white" onclick="submitJadwalForm('tambah_ganda')">Tambah Sebagai Kegiatan Ke-2</button>
+              ${(payload.isRange || empKeys.length > 1) ? `<button type="button" class="btn btn-outline-secondary btn-sm bg-white" onclick="submitJadwalForm('lewati')">Lewati yang Sudah Terisi</button>` : ''}
+            </div>
+          </div>`;
+        } else {
+          alertArea.innerHTML = `<div class="alert alert-danger py-2 px-3 small mb-0">${escapeHtml(res.pesan)}</div>`;
+        }
+      })
+      .catch(err => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Simpan';
+        alertArea.innerHTML = `<div class="alert alert-danger py-2 px-3 small mb-0">Gagal: ${escapeHtml(err.message)}</div>`;
+      });
+  }
+
+  function konfirmasiHapus() {
+    const idKal = document.getElementById('formIdKal').value;
+    if (!idKal) return;
+    if (!confirm(`Hapus jadwal #${idKal} ini dari database?`)) return;
+
+    const btnHapus = document.getElementById('btnHapusJadwal');
+    btnHapus.disabled = true;
+
+    callGasApi('hapusJadwal', { idKal })
+      .then(res => {
+        btnHapus.disabled = false;
+        if (res.sukses) {
+          if (res.state && res.state.sukses) applyServerState(res.state);
+          renderActiveView();
+          bsModalForm.hide();
+        } else {
+          alert(res.pesan);
+        }
+      })
+      .catch(err => {
+        btnHapus.disabled = false;
+        alert('Error: ' + err.message);
+      });
+  }
+
+  /* ================= MODAL DETAIL HARIAN (VIEW BULANAN) ================= */
+  function openModalHarian(day, m, y, items) {
+    const holiday = state.hariLibur[getIsoKey(day, m, y)] || '';
+    document.getElementById('modalHarianTitle').textContent =
+      `Jadwal Kegiatan — ${day} ${BULAN_NAMA[m]} ${y}` + (holiday ? ` (${holiday})` : '');
+    const listEl = document.getElementById('modalHarianList');
+
+    listEl.innerHTML = items.map(it => {
+      const cat = getCategoryFromJenis(it.jenis);
+      return `<div class="p-3 border rounded mb-2 d-flex justify-content-between align-items-start gap-3 bg-light">
+        <div>
+          <div class="fw-bold text-dark">${escapeHtml(it.nama)}</div>
+          <div class="text-secondary" style="font-size:0.73rem;">NIP: ${escapeHtml(it.nip || '-')}</div>
+          <div class="mt-2">
+            <span class="badge bg-cat-${cat} me-2">${escapeHtml(it.jenis)}</span>
+            <span style="white-space:pre-wrap;font-size:0.86rem;">${escapeHtml(it.kegiatan)}</span>
+          </div>
+        </div>
+        <div class="btn-group btn-group-sm flex-shrink-0">
+          <button class="btn btn-outline-success" data-harian-copy="${escapeHtml(it.id)}" title="Salin kegiatan">
+            <i class="bi bi-copy me-1"></i>Salin
+          </button>
+          <button class="btn btn-outline-primary" data-harian-edit="${escapeHtml(it.id)}">
+            <i class="bi bi-pencil-square me-1"></i>Edit
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+
+    listEl.querySelectorAll('[data-harian-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rec = state.jadwal.find(j => String(j.id) === String(btn.dataset.harianEdit));
+        if (rec) {
+          bsModalHarian.hide();
+          setTimeout(() => openFormModalEdit(rec, [rec]), 200);
+        }
+      });
+    });
+
+    listEl.querySelectorAll('[data-harian-copy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rec = state.jadwal.find(j => String(j.id) === String(btn.dataset.harianCopy));
+        if (rec) {
+          bsModalHarian.hide();
+          setTimeout(() => openFormModalCopy(rec), 200);
+        }
+      });
+    });
+
+    document.getElementById('btnTambahDariHarian').onclick = () => {
+      bsModalHarian.hide();
+      setTimeout(() => openFormModalBaru('', day, m, y), 200);
+    };
+
+    bsModalHarian.show();
+  }
+</script>
+</body>
+</html>
